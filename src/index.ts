@@ -68,6 +68,7 @@ export default function piSecret(pi: ExtensionAPI) {
 		name: "ask_secret",
 		label: "Ask Secret",
 		approval: "write",
+		loadMode: "essential",
 		description: [
 			"Ask the user for one or more secrets (password, token, API key) through a masked input prompt.",
 			"Values are NEVER returned to you: the result only reports which names were stored and in which tier.",
@@ -110,6 +111,7 @@ export default function piSecret(pi: ExtensionAPI) {
 		name: "list_secrets",
 		label: "List Secrets",
 		approval: "read",
+		loadMode: "essential",
 		description: "List the names and tiers (ephemeral/persistent) of this project's stored secrets, never their values.",
 		parameters: z.object({}),
 		async execute(_id, _params, _signal, _onUpdate, ctx) {
@@ -123,6 +125,7 @@ export default function piSecret(pi: ExtensionAPI) {
 		name: "secret_length",
 		label: "Secret Length",
 		approval: "read",
+		loadMode: "essential",
 		description: "Length of a stored secret in characters (Unicode code points), without revealing it.",
 		parameters: nameOnly,
 		async execute(_id, { name }, _signal, _onUpdate, ctx) {
@@ -137,6 +140,7 @@ export default function piSecret(pi: ExtensionAPI) {
 		name: "secret_size",
 		label: "Secret Size",
 		approval: "read",
+		loadMode: "essential",
 		description: "Size of a stored secret in bytes (UTF-8), without revealing it.",
 		parameters: nameOnly,
 		async execute(_id, { name }, _signal, _onUpdate, ctx) {
@@ -151,6 +155,7 @@ export default function piSecret(pi: ExtensionAPI) {
 		name: "secret_hash",
 		label: "Secret Hash",
 		approval: "read",
+		loadMode: "essential",
 		description:
 			"Hex digest of a stored secret's UTF-8 bytes (sha256 by default), to compare it with a known value without revealing it.",
 		parameters: z.object({
@@ -170,6 +175,7 @@ export default function piSecret(pi: ExtensionAPI) {
 		name: "delete_secret",
 		label: "Delete Secret",
 		approval: "write",
+		loadMode: "essential",
 		description: "Delete a stored secret (either tier).",
 		parameters: nameOnly,
 		async execute(_id, { name }, _signal, _onUpdate, ctx) {
@@ -184,6 +190,7 @@ export default function piSecret(pi: ExtensionAPI) {
 		name: "show_secrets",
 		label: "Show Secrets",
 		approval: "read",
+		loadMode: "essential",
 		description:
 			"Show secret values to the USER in an overlay (Show/Hide/Copy per secret). The values are not shared with you; the tool returns when the user closes the dialog.",
 		parameters: z.object({ names: z.array(nameParam).min(1) }),
@@ -231,6 +238,7 @@ export default function piSecret(pi: ExtensionAPI) {
 		name: "import_secret",
 		label: "Import Secret",
 		approval: importApproval,
+		loadMode: "essential",
 		description: [
 			"Create a secret from an automatic source without its value passing through you: a command's stdout, a file, an HTTP response or an environment variable.",
 			"Optional `extract` pulls a value out of the source (`json`: dot path, numeric segments index arrays; `regex`: group 1 or the whole match); the result is trimmed unless `trim` is false.",
@@ -289,6 +297,7 @@ export default function piSecret(pi: ExtensionAPI) {
 	pi.registerTool({
 		name: "bash",
 		label: "Bash",
+		loadMode: "essential",
 		description: `${nativeDescription}\n\nBind stored secrets without seeing them: secrets: {ENV_VAR: "secret-name"} exports each value as an environment variable for this command only; secret_files: {ENV_VAR: "secret-name"} writes each value to a private temp file that is deleted when the command ends and exports its path. Use them as "$ENV_VAR". Secret values in any output are replaced by [secret:<name>]. Never echo, encode or transform a secret into output.`,
 		parameters: bashParams,
 		async execute(_id, params: (typeof bashParams)["_output"], signal, onUpdate, ctx) {

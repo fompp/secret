@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep all pi-secret tools, including `bash` with secret bindings, directly callable when omp’s `tools.commands` is enabled. Approval rules are unchanged.
+
 ## [2.0.0] - 2026-11-26
 
 ### Changed

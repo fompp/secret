@@ -15,6 +15,8 @@ omp -e C:/Users/f.rapetti/git/pi-secret
 
 ## Tools
 
+These tools stay directly callable by the agent even with omp’s `tools.commands` enabled. Existing approval rules still apply.
+
 | Tool | Result |
 | --- | --- |
 | `ask_secret(secrets: [{name, prompt?, persistent?}])` | masked prompt per secret (TUI only); Tab flips the tier; reports `stored (<tier>)` / `cancelled` per name |
