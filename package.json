@@ -1,6 +1,6 @@
 {
 	"name": "@frapetti-dev/pi-secret",
-	"version": "2.0.0",
+	"version": "2.0.1",
 	"description": "omp extension: hand secrets to the agent without the value entering the model context (project-scoped ephemeral and encrypted persistent tiers, used through bash bindings)",
 	"author": "frapetti-dev (https://github.com/frapetti-dev)",
 	"type": "module",
