@@ -69,7 +69,7 @@ There is no build, lint or format step.
 - verdict: `index.ts` contributes the read-only tools on `verdict:collect`; `bash` and `import_secret` stay gated. Do not edit `~/.omp/agent/config/verdict.json`.
 
 ## Release
-- Published as `@fompp/secret` to npmjs.com (trusted publishing).
+- Published as `@fompp/secret` to GitHub Packages (`https://npm.pkg.github.com`).
 - Sequence: move `CHANGELOG.md` `## [Unreleased]` entries under `## [X.Y.Z] - date`, bump `package.json` `version` (keep `bun.lock` in sync), commit `chore(release): bump version to X.Y.Z`, create annotated tag `vX.Y.Z`, push commit and tag, then `gh release create vX.Y.Z --notes ...`.
 - Publishing is automated: Release published → `publish.yml` requires the tag to equal `v` + `package.json` version and HEAD to be the tag commit, runs typecheck + tests, then `npm publish` with `GITHUB_TOKEN`.
 - `ci.yml` runs frozen install, typecheck and tests on pushes to `main` and on PRs.

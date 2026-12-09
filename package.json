@@ -25,7 +25,7 @@
 	"homepage": "https://github.com/fompp/secret#readme",
 	"bugs": "https://github.com/fompp/secret/issues",
 	"license": "MIT",
-	"publishConfig": { "access": "public" },
+	"publishConfig": { "registry": "https://npm.pkg.github.com" },
 	"omp": {
 		"extensions": [
 			"./src/index.ts"

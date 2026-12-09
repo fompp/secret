@@ -43,4 +43,4 @@ With verdict, add the tool names (including `show_secrets` and `import_secret`) 
 
 ## Development
 
-`bun install`, `bun run typecheck`, `bun test`. Releases are published to npmjs.com as `@fompp/secret` by `.github/workflows/publish.yml`; see `AGENTS.md`.
+`bun install`, `bun run typecheck`, `bun test`. Releases are published to GitHub Packages as `@fompp/secret` by `.github/workflows/publish.yml`; see `AGENTS.md`.
