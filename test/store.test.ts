@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import type { KeyProvider } from "../src/keys";
-import { createStore, type SecretStore, secretHash, secretLength, validateName } from "../src/store";
+import { createStore, migrateLegacyVault, type SecretStore, secretHash, secretLength, validateName } from "../src/store";
 import { useTmp } from "./helpers";
 
 const tmp = useTmp();
@@ -122,5 +122,22 @@ describe("helpers", () => {
 	test("length counts code points and hash uses UTF-8", () => {
 		expect(secretLength("a😀b")).toBe(3);
 		expect(secretHash("abc")).toBe("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+	});
+});
+
+describe("migrateLegacyVault", () => {
+	test("moves pi-secret/ to secret/; an existing secret/ wins", () => {
+		const agent = tmp.dir();
+		fs.mkdirSync(path.join(agent, "pi-secret"));
+		fs.writeFileSync(path.join(agent, "pi-secret", "vault.json"), "old");
+		expect(migrateLegacyVault(agent)).toBeNull();
+		expect(fs.readFileSync(path.join(agent, "secret", "vault.json"), "utf8")).toBe("old");
+		expect(fs.existsSync(path.join(agent, "pi-secret"))).toBe(false);
+
+		fs.mkdirSync(path.join(agent, "pi-secret"));
+		fs.writeFileSync(path.join(agent, "pi-secret", "vault.json"), "newer-legacy");
+		expect(migrateLegacyVault(agent)).toBeNull();
+		expect(fs.readFileSync(path.join(agent, "secret", "vault.json"), "utf8")).toBe("old");
+		expect(fs.existsSync(path.join(agent, "pi-secret", "vault.json"))).toBe(true);
 	});
 });

@@ -8,7 +8,7 @@ export function useTmp(): { dir: () => string } {
 	let dir = "";
 	const saved: Record<string, string | undefined> = {};
 	beforeEach(() => {
-		dir = fs.mkdtempSync(path.join(os.tmpdir(), "pi-secret-test-"));
+		dir = fs.mkdtempSync(path.join(os.tmpdir(), "secret-test-"));
 		for (const k of ["TMP", "TEMP", "TMPDIR"]) {
 			saved[k] = process.env[k];
 			process.env[k] = dir;

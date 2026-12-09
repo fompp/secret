@@ -5,6 +5,7 @@ export interface KeyProvider {
 	rawKey(challenge: Buffer): Promise<Buffer>;
 }
 
+// key-derivation input: renaming it makes existing vaults undecryptable
 export const HELLO_PS = `$ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 $null=[Windows.Security.Credentials.KeyCredentialManager,Windows.Security.Credentials,ContentType=WindowsRuntime]
@@ -23,7 +24,8 @@ $enc=[Windows.Security.Cryptography.CryptographicBuffer].GetMethod('EncodeToBase
 [Console]::Out.Write('OK:'+$enc)
 `;
 
-const KEYRING_ID = { service: "pi-secret", name: "vault-key" };
+const KEYRING_ID = { service: "@fompp/secret", name: "vault-key" };
+const LEGACY_KEYRING_ID = { service: "pi-secret", name: "vault-key" };
 
 export const windowsHello: KeyProvider = {
 	id: "windows-hello",
@@ -52,6 +54,12 @@ export const keyring: KeyProvider = {
 		try {
 			const existing = await Bun.secrets.get(KEYRING_ID);
 			if (existing) return Buffer.from(existing, "base64");
+			const legacy = await Bun.secrets.get(LEGACY_KEYRING_ID);
+			if (legacy) {
+				await Bun.secrets.set({ ...KEYRING_ID, value: legacy });
+				await Bun.secrets.delete(LEGACY_KEYRING_ID);
+				return Buffer.from(legacy, "base64");
+			}
 			const fresh = crypto.randomBytes(32);
 			await Bun.secrets.set({ ...KEYRING_ID, value: fresh.toString("base64") });
 			return fresh;

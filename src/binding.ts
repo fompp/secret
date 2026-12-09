@@ -54,7 +54,7 @@ export function createBinder(): Binder {
 			let tempDir: string | undefined;
 			try {
 				if (fileVars.length > 0) {
-					tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "pi-secret-"));
+					tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "secret-"));
 					live.add(tempDir);
 					if (process.platform !== "win32") fs.chmodSync(tempDir, 0o700);
 					lines.push(`trap ${shQuote(`rm -rf -- ${shQuote(tempDir.replaceAll("\\", "/"))}`)} EXIT`);

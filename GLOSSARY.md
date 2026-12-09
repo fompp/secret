@@ -1,4 +1,4 @@
-# pi-secret
+# secret
 
 Hands secrets to an omp agent so it can use them without their values ever entering the model context.
 

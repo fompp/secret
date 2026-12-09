@@ -36,7 +36,24 @@ export function secretHash(value: string, algorithm: HashAlgorithm = "sha256"): 
 }
 
 export function defaultVaultPath(): string {
-	return path.join(os.homedir(), ".omp", "agent", "pi-secret", "vault.json");
+	return path.join(os.homedir(), ".omp", "agent", "secret", "vault.json");
+}
+
+/** Moves the pre-rename `<agentDir>/pi-secret` vault dir to `<agentDir>/secret` (an existing `secret` dir wins). Returns a warning when the move failed, else null. */
+export function migrateLegacyVault(agentDir: string): string | null {
+	const legacy = path.join(agentDir, "pi-secret");
+	const next = path.join(agentDir, "secret");
+	if (fs.existsSync(next) || !fs.existsSync(legacy)) return null;
+	try {
+		fs.renameSync(legacy, next);
+	} catch {
+		try {
+			fs.cpSync(legacy, next, { recursive: true });
+		} catch (err) {
+			return `secret: could not migrate ${legacy} to ${next} (${err instanceof Error ? err.message : String(err)})`;
+		}
+	}
+	return null;
 }
 
 /** One Project's secrets. Every method validates `name` (throws the `validateName` message). */
@@ -142,6 +159,7 @@ export function createStore(opts: { vaultPath: string; keyProvider: KeyProvider 
 				provider: keyProvider.id,
 				challenge,
 				salt,
+				// key-derivation input: renaming it makes existing vaults undecryptable
 				check: encrypt(key, "check", "pi-secret"),
 				projects: {},
 			};
@@ -153,6 +171,7 @@ export function createStore(opts: { vaultPath: string; keyProvider: KeyProvider 
 
 	async function deriveKey(challenge: Buffer, salt: Buffer): Promise<Buffer> {
 		const raw = await keyProvider.rawKey(challenge);
+		// key-derivation input: renaming it makes existing vaults undecryptable
 		return Buffer.from(crypto.hkdfSync("sha256", raw, salt, "pi-secret vault v1", 32));
 	}
 

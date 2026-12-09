@@ -1,4 +1,6 @@
 import type { ExtensionAPI, ExtensionCommandContext } from "@oh-my-pi/pi-coding-agent";
+import * as os from "node:os";
+import * as path from "node:path";
 import { getShellConfig, isCmdShell, isPowerShell } from "@oh-my-pi/pi-utils/procmgr";
 import { type Extract, type ImportSource, importApproval, importSecret } from "./import";
 import { type Bound, createBinder } from "./binding";
@@ -7,6 +9,7 @@ import { createRedactor, redactDeep } from "./redact";
 import {
 	createStore,
 	defaultVaultPath,
+	migrateLegacyVault,
 	type HashAlgorithm,
 	secretHash,
 	secretLength,
@@ -18,6 +21,7 @@ import { showSecrets } from "./ui/reveal";
 import { captureSecrets } from "./ui/secret-prompt";
 
 // Module scope on purpose: ephemeral secrets are shared with subagents (one store per omp process).
+const migrationWarning = migrateLegacyVault(path.join(os.homedir(), ".omp", "agent"));
 const store = createStore({ vaultPath: defaultVaultPath(), keyProvider: platformKeyProvider() });
 const binder = createBinder();
 
@@ -301,7 +305,7 @@ export default function piSecret(pi: ExtensionAPI) {
 		description: `${nativeDescription}\n\nBind stored secrets without seeing them: secrets: {ENV_VAR: "secret-name"} exports each value as an environment variable for this command only; secret_files: {ENV_VAR: "secret-name"} writes each value to a private temp file that is deleted when the command ends and exports its path. Use them as "$ENV_VAR". Secret values in any output are replaced by [secret:<name>]. Never echo, encode or transform a secret into output.`,
 		parameters: bashParams,
 		async execute(_id, params: (typeof bashParams)["_output"], signal, onUpdate, ctx) {
-			if (!ctx.invokeTool) return fail("pi-secret: native bash delegation unavailable in this omp version.");
+			if (!ctx.invokeTool) return fail("secret: native bash delegation unavailable in this omp version.");
 			const { secrets = {}, secret_files: files = {}, ...rest } = params;
 			const invoke = (args: Record<string, unknown>) => ctx.invokeTool!(args, { signal, onUpdate: onUpdate as never });
 			if (Object.keys(secrets).length === 0 && Object.keys(files).length === 0) return invoke(rest);
@@ -325,10 +329,10 @@ export default function piSecret(pi: ExtensionAPI) {
 		},
 	});
 
-	// pi-verdict (if installed) asks at every session start; listed tools then skip its classifier. bash and import_secret run commands, so they stay gated.
-	pi.events.on("pi-verdict:collect", () =>
-		pi.events.emit("pi-verdict:contribute", {
-			source: "pi-secret",
+	// verdict (if installed) asks at every session start; listed tools then skip its classifier. bash and import_secret run commands, so they stay gated.
+	pi.events.on("verdict:collect", () =>
+		pi.events.emit("verdict:contribute", {
+			source: "secret",
 			tools: ["ask_secret", "list_secrets", "secret_length", "secret_size", "secret_hash", "delete_secret", "show_secrets"],
 		}),
 	);
@@ -349,6 +353,8 @@ export default function piSecret(pi: ExtensionAPI) {
 		const messages = redactDeep(e.messages, redact);
 		return messages.changed ? { messages: messages.value } : undefined;
 	});
+
+	if (migrationWarning) pi.on("session_start", (_e, ctx) => ctx.ui.notify(migrationWarning, "error"));
 
 	pi.on("session_shutdown", (_e, ctx) => {
 		if (ctx.agent.kind !== "main") return;

@@ -15,7 +15,7 @@ const resolve = async (n: string) => {
 	if (v === undefined) throw new Error(`Secret "${n}" not found.`);
 	return v;
 };
-const tempDirs = () => fs.readdirSync(tmp.dir()).filter(n => n.startsWith("pi-secret-"));
+const tempDirs = () => fs.readdirSync(tmp.dir()).filter(n => n.startsWith("secret-"));
 
 async function run(command: string): Promise<string> {
 	const p = Bun.spawn([bash!, "-c", command], { stdout: "pipe", stderr: "pipe" });

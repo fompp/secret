@@ -1,7 +1,7 @@
 # Repository Guidelines
 
 ## Project Overview
-`pi-secret` is an omp (oh-my-pi) extension that lets the user hand a secret to the agent **without the value entering the model context**. Secrets live in a Project-scoped store with two Tiers: **ephemeral** (module-scope memory, shared with subagents, cleared on main `session_shutdown`) and **persistent** (AES-256-GCM vault at `~/.omp/agent/pi-secret/vault.json`, key derived per ADR-0001). The agent uses values only through `bash` Bindings; Redaction runs on `tool_result` and `context` (ADR-0002). See `GLOSSARY.md` for terms, `docs/adr/` for decisions and `README.md` for the user-facing tool table.
+`secret` is an omp (oh-my-pi) extension that lets the user hand a secret to the agent **without the value entering the model context**. Secrets live in a Project-scoped store with two Tiers: **ephemeral** (module-scope memory, shared with subagents, cleared on main `session_shutdown`) and **persistent** (AES-256-GCM vault at `~/.omp/agent/secret/vault.json`, key derived per ADR-0001). The agent uses values only through `bash` Bindings; Redaction runs on `tool_result` and `context` (ADR-0002). See `GLOSSARY.md` for terms, `docs/adr/` for decisions and `README.md` for the user-facing tool table.
 
 ## Architecture & Data Flow
 Layered, bottom-up; each layer only depends on the ones above it in this list.
@@ -16,7 +16,7 @@ Host-agnostic, bun-tested (**no `@oh-my-pi/*` imports**, so `bun test` runs stan
 
 Host-only (need the omp host/TUI):
 - `src/ui/nodes.ts` (TSP helpers), `src/ui/secret-prompt.ts` (`createSecretPrompt`, `askSecrets`), `src/ui/reveal.ts` (`showSecrets`), `src/ui/manager.ts` (`pickSecret`).
-- `src/index.ts`: extension factory `piSecret(pi)`. Registers 9 tools (`ask_secret`, `list_secrets`, `secret_length`, `secret_size`, `secret_hash`, `delete_secret`, `show_secrets`, `import_secret`, `bash`), the `/secrets` command, the `pi-verdict:collect` contribution and the `tool_result` / `context` / `session_shutdown` hooks.
+- `src/index.ts`: extension factory `piSecret(pi)`. Registers 9 tools (`ask_secret`, `list_secrets`, `secret_length`, `secret_size`, `secret_hash`, `delete_secret`, `show_secrets`, `import_secret`, `bash`), the `/secrets` command, the `verdict:collect` contribution and the `tool_result` / `context` / `session_shutdown` hooks.
 
 Flow: `ask_secret` / `import_secret` / `/secrets` → `store.set`. The agent then calls `bash` with `secrets` / `secret_files` → `binder.bind` resolves values from the store and wraps the command in a subshell → native bash runs it → `binder.release` removes temp files. Output and context pass through Redaction, which replaces known values with `[secret:<name>]`.
 
@@ -41,7 +41,7 @@ Flow: `ask_secret` / `import_secret` / `/secrets` → `store.set`. The agent the
 bun install                                # dev deps (types only; `bun.lock` is committed)
 bun run typecheck                          # tsc --noEmit over src/ and test/
 bun test                                   # unit tests
-omp -e C:/Users/f.rapetti/git/pi-secret    # run omp with the extension (TUI)
+omp -e C:/Users/f.rapetti/git/secret    # run omp with the extension (TUI)
 omp -e . -p "Call list_secrets and report the tool result verbatim."   # print-mode smoke
 ```
 There is no build, lint or format step.
@@ -66,10 +66,10 @@ There is no build, lint or format step.
 - Bun is the package manager and test runner (`bun.lock` committed); TypeScript is used only for typechecking (`tsconfig.json`); Node 22 is used only in `publish.yml` for `npm publish`.
 - Target OS is Windows (git-bash shell), so keep win32 and POSIX behaviour both correct (`chmod` only on non-win32).
 - Extensions run inside the omp host; imports of `@oh-my-pi/*` only resolve there. A standalone `bun run` of a file importing pi-tui fails (native addon not found), so keep testable logic in the host-agnostic modules.
-- pi-verdict: `index.ts` contributes the read-only tools on `pi-verdict:collect`; `bash` and `import_secret` stay gated. Do not edit `~/.omp/agent/config/pi-verdict.json`.
+- verdict: `index.ts` contributes the read-only tools on `verdict:collect`; `bash` and `import_secret` stay gated. Do not edit `~/.omp/agent/config/verdict.json`.
 
 ## Release
-- Published as `@frapetti-dev/pi-secret` to GitHub Packages (`https://npm.pkg.github.com`).
+- Published as `@fompp/secret` to npmjs.com (trusted publishing).
 - Sequence: move `CHANGELOG.md` `## [Unreleased]` entries under `## [X.Y.Z] - date`, bump `package.json` `version` (keep `bun.lock` in sync), commit `chore(release): bump version to X.Y.Z`, create annotated tag `vX.Y.Z`, push commit and tag, then `gh release create vX.Y.Z --notes ...`.
 - Publishing is automated: Release published → `publish.yml` requires the tag to equal `v` + `package.json` version and HEAD to be the tag commit, runs typecheck + tests, then `npm publish` with `GITHUB_TOKEN`.
 - `ci.yml` runs frozen install, typecheck and tests on pushes to `main` and on PRs.

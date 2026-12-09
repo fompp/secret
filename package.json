@@ -1,6 +1,6 @@
 {
-	"name": "@frapetti-dev/pi-secret",
-	"version": "2.0.1",
+	"name": "@fompp/secret",
+	"version": "2.1.0",
 	"description": "omp extension: hand secrets to the agent without the value entering the model context (project-scoped ephemeral and encrypted persistent tiers, used through bash bindings)",
 	"author": "frapetti-dev (https://github.com/frapetti-dev)",
 	"type": "module",
@@ -20,14 +20,12 @@
 	],
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/frapetti-dev/pi-secret.git"
+		"url": "git+https://github.com/fompp/secret.git"
 	},
-	"homepage": "https://github.com/frapetti-dev/pi-secret#readme",
-	"bugs": "https://github.com/frapetti-dev/pi-secret/issues",
+	"homepage": "https://github.com/fompp/secret#readme",
+	"bugs": "https://github.com/fompp/secret/issues",
 	"license": "MIT",
-	"publishConfig": {
-		"registry": "https://npm.pkg.github.com"
-	},
+	"publishConfig": { "access": "public" },
 	"omp": {
 		"extensions": [
 			"./src/index.ts"

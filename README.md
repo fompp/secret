@@ -1,16 +1,16 @@
-# pi-secret
+# secret
 
 omp extension: hand secrets to the agent without their values entering the model context. See `GLOSSARY.md` for the terms used here.
 
 Secrets belong to a **project** (git root of the cwd) and live in one of two **tiers**:
 
 - **ephemeral** (default): memory only, shared with subagents, gone when the main session closes.
-- **persistent**: encrypted in `~/.omp/agent/pi-secret/vault.json`. The key comes from Windows Hello on Windows and from the OS keyring (`Bun.secrets`) on macOS/Linux; it is unlocked at most once per omp process. If the key is unavailable, persistent operations fail (no weaker fallback). See `docs/adr/0001-windows-hello-derived-vault-key.md`.
+- **persistent**: encrypted in `~/.omp/agent/secret/vault.json`. The key comes from Windows Hello on Windows and from the OS keyring (`Bun.secrets`) on macOS/Linux; it is unlocked at most once per omp process. If the key is unavailable, persistent operations fail (no weaker fallback). See `docs/adr/0001-windows-hello-derived-vault-key.md`.
 
 ## Use
 
 ```
-omp -e C:/Users/f.rapetti/git/pi-secret
+omp -e C:/Users/f.rapetti/git/secret
 ```
 
 ## Tools
@@ -39,8 +39,8 @@ These tools stay directly callable by the agent even with omp’s `tools.command
 
 ## Auto-mode gates
 
-With pi-verdict, add the tool names (including `show_secrets` and `import_secret`) to `tools` in `~/.omp/agent/config/pi-verdict.json` to skip the classifier.
+With verdict, add the tool names (including `show_secrets` and `import_secret`) to `tools` in `~/.omp/agent/config/verdict.json` to skip the classifier.
 
 ## Development
 
-`bun install`, `bun run typecheck`, `bun test`. Releases are published to GitHub Packages as `@frapetti-dev/pi-secret` by `.github/workflows/publish.yml`; see `AGENTS.md`.
+`bun install`, `bun run typecheck`, `bun test`. Releases are published to npmjs.com as `@fompp/secret` by `.github/workflows/publish.yml`; see `AGENTS.md`.
